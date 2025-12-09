@@ -1,11 +1,16 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Providers } from './providers'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'WHAT Token Faucet',
-  description: 'Get WHAT tokens on Sepolia testnet',
-  viewport: 'width=device-width, initial-scale=1, maximum-scale=1',
+  title: 'WHAT Faucet',
+  description: 'Get WHAT on Sepolia testnet',
+}
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
 }
 
 export default function RootLayout({

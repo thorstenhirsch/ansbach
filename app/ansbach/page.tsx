@@ -13,7 +13,7 @@ export default function AnsbachPage() {
             Ansbach QR Code
           </h1>
           <p className="text-gray-600 dark:text-gray-300">
-            Scan to visit the WHAT Token Faucet
+            Scan to visit the WHAT Faucet
           </p>
         </div>
 

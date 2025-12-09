@@ -35,19 +35,14 @@ export const faucetAbi = [
     stateMutability: 'view',
     type: 'function',
   },
-  // Custom Faucet Functions
   {
-    inputs: [],
-    name: 'requestTokens',
-    outputs: [],
+    inputs: [
+      { name: 'to', type: 'address' },
+      { name: 'amount', type: 'uint256' }
+    ],
+    name: 'transfer',
+    outputs: [{ name: '', type: 'bool' }],
     stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [{ name: '', type: 'address' }],
-    name: 'lastRequestBlock',
-    outputs: [{ name: '', type: 'uint256' }],
-    stateMutability: 'view',
     type: 'function',
   },
 ] as const

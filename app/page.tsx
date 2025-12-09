@@ -38,10 +38,11 @@ export default function Home() {
       <main className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
           <h1 className="text-4xl font-bold text-gray-900 dark:text-white">
-            WHAT Token Faucet
+            WHAT Faucet
           </h1>
+          <h2>Wertloser Hochschule Ansbach Token</h2>
           <p className="text-gray-600 dark:text-gray-300">
-            Get 1.0 WHAT token on Sepolia testnet
+            Get 1.0 WHAT on Sepolia testnet
           </p>
         </div>
 
@@ -106,7 +107,7 @@ export default function Home() {
             href="/import"
             className="text-blue-600 dark:text-blue-400 hover:underline"
           >
-            Import WHAT token to MetaMask →
+            Import WHAT to MetaMask →
           </Link>
         </div>
       </main>

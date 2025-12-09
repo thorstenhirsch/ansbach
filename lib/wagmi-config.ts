@@ -8,8 +8,8 @@ export const config = createConfig({
     walletConnect({
       projectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID!,
       metadata: {
-        name: 'WHAT Token Faucet',
-        description: 'Get WHAT tokens on Sepolia testnet',
+        name: 'WHAT Faucet',
+        description: 'Get WHAT on Sepolia testnet',
         url: 'https://ansbach.vercel.app',
         icons: ['https://avatars.githubusercontent.com/u/37784886']
       },

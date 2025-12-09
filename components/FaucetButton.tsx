@@ -1,9 +1,9 @@
 'use client'
 
-import { useBlockNumber, useReadContract, useWriteContract, useWaitForTransactionReceipt } from 'wagmi'
+import { useReadContract } from 'wagmi'
 import { sepolia } from 'wagmi/chains'
 import { faucetAbi } from '@/lib/faucet-abi'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 
 const TOKEN_CONTRACT_ADDRESS = process.env.NEXT_PUBLIC_TOKEN_CONTRACT_ADDRESS as `0x${string}`
 const COOLDOWN_BLOCKS = 100
@@ -13,75 +13,85 @@ interface FaucetButtonProps {
   address: `0x${string}`
 }
 
+interface FaucetStatus {
+  currentBlock: number
+  lastRequestBlock: number
+  blocksRemaining: number
+  canRequest: boolean
+  cooldownBlocks: number
+}
+
 export function FaucetButton({ address }: FaucetButtonProps) {
   const [error, setError] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
+  const [txHash, setTxHash] = useState<string | null>(null)
+  const [isSuccess, setIsSuccess] = useState(false)
+  const [faucetStatus, setFaucetStatus] = useState<FaucetStatus | null>(null)
 
-  // Watch current block number
-  const { data: currentBlock } = useBlockNumber({
-    watch: true,
-    chainId: sepolia.id,
-  })
+  // Poll backend for faucet status every 3 seconds
+  useEffect(() => {
+    const fetchStatus = async () => {
+      try {
+        const response = await fetch(`/api/faucet?address=${address}`)
+        if (response.ok) {
+          const data = await response.json()
+          setFaucetStatus(data)
+        }
+      } catch (err) {
+        console.error('Failed to fetch faucet status:', err)
+      }
+    }
 
-  // Read last request block for this address
-  const { data: lastRequestBlock } = useReadContract({
-    address: TOKEN_CONTRACT_ADDRESS,
-    abi: faucetAbi,
-    functionName: 'lastRequestBlock',
-    args: [address],
-    chainId: sepolia.id,
-  })
+    fetchStatus()
+    const interval = setInterval(fetchStatus, 1000) // Poll every 1 seconds
 
-  // Calculate blocks remaining
-  const blocksRemaining = useMemo(() => {
-    if (!currentBlock || lastRequestBlock === undefined) return null
-    
-    // First time users (lastRequestBlock == 0) can request immediately
-    if (lastRequestBlock === 0n) return 0
-    
-    const elapsed = Number(currentBlock - lastRequestBlock)
-    const remaining = COOLDOWN_BLOCKS - elapsed
-    return Math.max(0, remaining)
-  }, [currentBlock, lastRequestBlock])
+    return () => clearInterval(interval)
+  }, [address, isSuccess]) // Re-fetch when address changes or after successful request
 
   // Calculate estimated time remaining
   const timeRemaining = useMemo(() => {
-    if (blocksRemaining === null || blocksRemaining === 0) return null
+    if (!faucetStatus || faucetStatus.blocksRemaining === 0) return null
     
-    const totalSeconds = blocksRemaining * BLOCK_TIME_SECONDS
+    const totalSeconds = faucetStatus.blocksRemaining * BLOCK_TIME_SECONDS
     const minutes = Math.floor(totalSeconds / 60)
     const seconds = totalSeconds % 60
     
     return { minutes, seconds }
-  }, [blocksRemaining])
+  }, [faucetStatus])
 
-  // Request tokens
-  const { writeContract, data: hash, isPending } = useWriteContract({
-    mutation: {
-      onError: (err) => {
-        setError(err.message)
-      },
-      onSuccess: () => {
-        setError(null)
-      },
-    },
-  })
-
-  const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({
-    hash,
-  })
-
-  const handleRequest = () => {
+  // Request tokens from backend API
+  const handleRequest = async () => {
     setError(null)
-    writeContract({
-      address: TOKEN_CONTRACT_ADDRESS,
-      abi: faucetAbi,
-      functionName: 'requestTokens',
-      chainId: sepolia.id,
-    })
+    setIsLoading(true)
+    setTxHash(null)
+    setIsSuccess(false)
+
+    try {
+      const response = await fetch('/api/faucet', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ userAddress: address }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || data.details || 'Failed to request tokens')
+      }
+
+      setTxHash(data.transactionHash)
+      setIsSuccess(true)
+    } catch (err: any) {
+      setError(err.message || 'Failed to request tokens')
+    } finally {
+      setIsLoading(false)
+    }
   }
 
-  const canRequest = blocksRemaining === 0
-  const isLoading = isPending || isConfirming
+  const canRequest = faucetStatus?.canRequest ?? false
+  const blocksRemaining = faucetStatus?.blocksRemaining ?? null
 
   return (
     <div className="space-y-4">
@@ -112,7 +122,7 @@ export function FaucetButton({ address }: FaucetButtonProps) {
                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
               />
             </svg>
-            {isPending ? 'Confirming...' : 'Processing...'}
+            Sending tokens...
           </span>
         ) : canRequest ? (
           '🚰 Request 1.0 WHAT Token'
@@ -138,6 +148,16 @@ export function FaucetButton({ address }: FaucetButtonProps) {
         <div className="bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200 px-4 py-3 rounded-lg">
           <p className="text-sm font-semibold">✅ Success!</p>
           <p className="text-xs mt-1">1.0 WHAT token has been sent to your wallet</p>
+          {txHash && (
+            <a
+              href={`https://sepolia.etherscan.io/tx/${txHash}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-green-600 dark:text-green-400 hover:underline block mt-1"
+            >
+              View transaction ↗
+            </a>
+          )}
         </div>
       )}
 
