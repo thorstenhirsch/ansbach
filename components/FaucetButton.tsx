@@ -28,7 +28,7 @@ export function FaucetButton({ address }: FaucetButtonProps) {
   const [isSuccess, setIsSuccess] = useState(false)
   const [faucetStatus, setFaucetStatus] = useState<FaucetStatus | null>(null)
 
-  // Poll backend for faucet status every 3 seconds
+  // Poll backend for faucet status every second
   useEffect(() => {
     const fetchStatus = async () => {
       try {
@@ -43,10 +43,10 @@ export function FaucetButton({ address }: FaucetButtonProps) {
     }
 
     fetchStatus()
-    const interval = setInterval(fetchStatus, 1000) // Poll every 1 seconds
+    const interval = setInterval(fetchStatus, 1000)
 
     return () => clearInterval(interval)
-  }, [address, isSuccess]) // Re-fetch when address changes or after successful request
+  }, [address])
 
   // Calculate estimated time remaining
   const timeRemaining = useMemo(() => {
@@ -83,8 +83,9 @@ export function FaucetButton({ address }: FaucetButtonProps) {
 
       setTxHash(data.transactionHash)
       setIsSuccess(true)
-    } catch (err: any) {
-      setError(err.message || 'Failed to request tokens')
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to request tokens'
+      setError(message)
     } finally {
       setIsLoading(false)
     }
@@ -96,6 +97,7 @@ export function FaucetButton({ address }: FaucetButtonProps) {
   return (
     <div className="space-y-4">
       <button
+        type="button"
         onClick={handleRequest}
         disabled={!canRequest || isLoading}
         className={`w-full font-bold py-4 px-6 rounded-lg transition-all text-lg ${
@@ -106,7 +108,8 @@ export function FaucetButton({ address }: FaucetButtonProps) {
       >
         {isLoading ? (
           <span className="flex items-center justify-center gap-2">
-            <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+            <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" role="img" aria-label="Loading">
+              <title>Loading</title>
               <circle
                 className="opacity-25"
                 cx="12"

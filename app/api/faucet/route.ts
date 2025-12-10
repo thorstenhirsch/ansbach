@@ -1,11 +1,12 @@
-import { NextRequest, NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
+import { NextResponse } from 'next/server'
 import { createWalletClient, createPublicClient, http, parseEther } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 import { sepolia } from 'viem/chains'
 import { faucetAbi } from '@/lib/faucet-abi'
 
-const TOKEN_CONTRACT_ADDRESS = process.env.NEXT_PUBLIC_TOKEN_CONTRACT_ADDRESS as `0x${string}`
-const ALCHEMY_RPC_URL = process.env.NEXT_PUBLIC_ALCHEMY_RPC_URL!
+const TOKEN_CONTRACT_ADDRESS = process.env.NEXT_PUBLIC_TOKEN_CONTRACT_ADDRESS as `0x${string}` | undefined
+const ALCHEMY_RPC_URL = process.env.NEXT_PUBLIC_ALCHEMY_RPC_URL || ''
 const COOLDOWN_BLOCKS = 100
 
 // In-memory storage for last request blocks
@@ -105,13 +106,17 @@ export async function POST(request: NextRequest) {
       amount: '1.0',
       currentBlock: Number(currentBlock),
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error('Faucet error:', error)
+    const errorMessage = error instanceof Error ? error.message : 'Failed to send tokens'
+    const errorDetails = (error as { shortMessage?: string; details?: string })?.shortMessage || 
+                        (error as { details?: string })?.details || 
+                        String(error)
     
     return NextResponse.json(
       {
-        error: error.message || 'Failed to send tokens',
-        details: error.shortMessage || error.details || error.toString(),
+        error: errorMessage,
+        details: errorDetails,
       },
       { status: 500 }
     )
@@ -164,13 +169,17 @@ export async function GET(request: NextRequest) {
       canRequest,
       cooldownBlocks: COOLDOWN_BLOCKS,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error('Faucet status check error:', error)
+    const errorMessage = error instanceof Error ? error.message : 'Failed to check faucet status'
+    const errorDetails = (error as { shortMessage?: string; details?: string })?.shortMessage || 
+                        (error as { details?: string })?.details || 
+                        String(error)
     
     return NextResponse.json(
       {
-        error: error.message || 'Failed to check faucet status',
-        details: error.shortMessage || error.details || error.toString(),
+        error: errorMessage,
+        details: errorDetails,
       },
       { status: 500 }
     )

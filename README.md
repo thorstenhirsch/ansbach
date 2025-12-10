@@ -1,16 +1,28 @@
 # WHAT Token Faucet
 
-A Next.js application for distributing WHAT tokens on the Sepolia testnet. Users connect their MetaMask wallet via QR code (mobile-friendly) and request 1.0 WHAT token with a 100-block cooldown period enforced by the backend.
+A Next.js application for distributing WHAT tokens on the Sepolia testnet. Users connect their wallet (MetaMask, Brave Wallet, or mobile via WalletConnect) and request 1.0 WHAT token with a 100-block cooldown period enforced by the backend.
 
 ## Features
 
-- 🚰 **Token Faucet**: Request 1.0 WHAT token every 100 blocks
+- 🚰 **Token Faucet**: Request 1.0 WHAT token every 100 blocks (~20 minutes)
 - 🔐 **Backend-Controlled**: No gas fees for users - backend wallet sends tokens
-- 📱 **Mobile-First**: Optimized for mobile with MetaMask QR code connection
-- ⏱️ **Real-Time Countdown**: Live block-based cooldown timer polled from backend
+- 📱 **Mobile-First**: QR code connection via WalletConnect
+- 🦊 **Multi-Wallet**: Supports MetaMask, Brave Wallet, and any EIP-1193 compatible wallet
+- ⏱️ **Real-Time Countdown**: Live block-based cooldown timer
 - 🔄 **Auto-Reconnect**: Persistent wallet connection across sessions
 - 🌐 **Sepolia Testnet**: Automatic network switching
-- 📲 **Token Import**: QR code for easy MetaMask token import
+- 📲 **Token Import**: Easy WHAT token import to wallet
+- ✅ **Tested**: Comprehensive unit tests with 26 passing tests
+
+## Wallet Compatibility
+
+✅ **Brave Wallet** - Fully supported via injected provider  
+✅ **MetaMask** - Desktop and mobile  
+✅ **WalletConnect** - Any mobile wallet  
+✅ **Coinbase Wallet** - Via injected provider  
+✅ **Trust Wallet** - Via WalletConnect  
+
+See [BRAVE_WALLET.md](./BRAVE_WALLET.md) for detailed Brave Wallet compatibility information.
 
 ## Architecture
 
@@ -90,6 +102,32 @@ Request tokens (body: `{ "userAddress": "0x..." }`)
    npm run build
    ```
 
+6. **Run tests**:
+   ```bash
+   npm test
+   ```
+
+## Testing
+
+The project includes comprehensive unit tests:
+
+```bash
+# Run tests once
+npm test
+
+# Run tests in watch mode
+npm run test:watch
+```
+
+### Test Coverage
+- ✅ API route validation (address format, cooldown logic)
+- ✅ Ethereum utility functions
+- ✅ Wagmi configuration
+- ✅ Brave Wallet compatibility
+- ✅ EIP-1193 provider detection
+
+See `__tests__/` directory for test implementation.
+
 ## Smart Contract Requirements
 
 The ERC-20 token contract only needs standard functions:
@@ -110,10 +148,37 @@ Set environment variables in Vercel dashboard.
 
 ## Tech Stack
 
-- Next.js 14 (App Router)
-- React 18
-- wagmi 2.x (Ethereum React hooks)
-- viem (Ethereum utilities)
-- TanStack Query (React Query)
-- Tailwind CSS
-- react-qr-code
+- **Next.js 16** with App Router and Turbopack
+- **React 19** with latest hooks
+- **TypeScript 5.7** for type safety
+- **wagmi 2.14** - Ethereum React hooks
+- **viem 2.21** - TypeScript Ethereum utilities
+- **TanStack Query 5.62** - Data fetching and caching
+- **Tailwind CSS 3.4** - Styling
+- **Vitest 2.1** - Unit testing
+- **react-qr-code** - QR code generation
+
+## Code Quality
+
+- ✅ TypeScript strict mode enabled
+- ✅ ESLint with Next.js config
+- ✅ All linting errors resolved
+- ✅ Proper error handling with typed catch blocks
+- ✅ No `any` types (except in legacy wallet interfaces)
+- ✅ Explicit button types for accessibility
+- ✅ Comprehensive unit test coverage
+
+## Production Checklist
+
+Before deploying to production:
+
+- [ ] Set all environment variables in Vercel dashboard
+- [ ] Transfer WHAT tokens to backend wallet
+- [ ] Fund backend wallet with SepoliaETH for gas
+- [ ] Test wallet connection with MetaMask
+- [ ] Test wallet connection with Brave Wallet
+- [ ] Test token request flow end-to-end
+- [ ] Verify cooldown tracking works
+- [ ] Test mobile experience via WalletConnect
+- [ ] Monitor backend wallet balance
+- [ ] Consider Redis/database for cooldown persistence

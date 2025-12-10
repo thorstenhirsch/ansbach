@@ -4,7 +4,16 @@ import { useEffect, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import Link from 'next/link'
 
-const TOKEN_CONTRACT_ADDRESS = process.env.NEXT_PUBLIC_TOKEN_CONTRACT_ADDRESS!
+const TOKEN_CONTRACT_ADDRESS = (process.env.NEXT_PUBLIC_TOKEN_CONTRACT_ADDRESS || '') as `0x${string}`
+
+interface WatchAssetParams {
+  type: 'ERC20'
+  options: {
+    address: string
+    symbol: string
+    decimals: number
+  }
+}
 
 export default function ImportTokenPage() {
   const [status, setStatus] = useState<'loading' | 'prompting' | 'success' | 'error' | 'no-metamask'>('loading')
@@ -28,7 +37,7 @@ export default function ImportTokenPage() {
                 symbol: 'WHAT',
                 decimals: 18,
               },
-            } as any,
+            } as WatchAssetParams,
           })
           
           if (wasAdded) {
@@ -37,9 +46,10 @@ export default function ImportTokenPage() {
             setStatus('error')
             setErrorMessage('Token import was cancelled')
           }
-        } catch (error: any) {
+        } catch (error) {
           setStatus('error')
-          setErrorMessage(error.message || 'Failed to add token')
+          const message = error instanceof Error ? error.message : 'Failed to add token'
+          setErrorMessage(message)
         }
       } else {
         setStatus('no-metamask')
@@ -66,7 +76,7 @@ export default function ImportTokenPage() {
               symbol: 'WHAT',
               decimals: 18,
             },
-          } as any,
+          } as WatchAssetParams,
         })
         
         if (wasAdded) {
@@ -78,9 +88,10 @@ export default function ImportTokenPage() {
       } else {
         setStatus('no-metamask')
       }
-    } catch (error: any) {
+    } catch (error) {
       setStatus('error')
-      setErrorMessage(error.message || 'Failed to add token')
+      const message = error instanceof Error ? error.message : 'Failed to add token'
+      setErrorMessage(message)
     }
   }
   
@@ -96,7 +107,7 @@ export default function ImportTokenPage() {
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 space-y-4">
           {status === 'loading' && (
             <div className="text-center py-8">
-              <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
+              <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600" />
               <p className="mt-4 text-gray-600 dark:text-gray-400">Initializing...</p>
             </div>
           )}
@@ -135,6 +146,7 @@ export default function ImportTokenPage() {
                 {errorMessage}
               </p>
               <button
+                type="button"
                 onClick={handleRetry}
                 className="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
               >

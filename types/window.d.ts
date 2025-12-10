@@ -1,6 +1,6 @@
 interface Window {
   ethereum?: {
-    request: (args: { method: string; params?: any[] }) => Promise<any>
+    request: (args: { method: string; params?: unknown }) => Promise<unknown>
     isMetaMask?: boolean
   }
 }

@@ -4,14 +4,23 @@ import Link from 'next/link'
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useState } from 'react'
 
-const TOKEN_CONTRACT_ADDRESS = process.env.NEXT_PUBLIC_TOKEN_CONTRACT_ADDRESS!
+const TOKEN_CONTRACT_ADDRESS = (process.env.NEXT_PUBLIC_TOKEN_CONTRACT_ADDRESS || '') as `0x${string}`
+
+interface WatchAssetParams {
+  type: 'ERC20'
+  options: {
+    address: string
+    symbol: string
+    decimals: number
+  }
+}
 
 export default function ImportPage() {
   const [status, setStatus] = useState<'idle' | 'detecting' | 'prompting' | 'success' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState<string>('')
   
   // MetaMask deep link that opens this page in MetaMask's in-app browser
-  const metamaskDeepLink = `https://metamask.app.link/dapp/ansbach.vercel.app/import-token`
+  const metamaskDeepLink = 'https://metamask.app.link/dapp/ansbach.vercel.app/import-token'
   
   // Auto-trigger token import when MetaMask is detected
   useEffect(() => {
@@ -33,7 +42,7 @@ export default function ImportPage() {
                 symbol: 'WHAT',
                 decimals: 18,
               },
-            } as any,
+            } as WatchAssetParams,
           })
           
           if (wasAdded) {
@@ -41,9 +50,10 @@ export default function ImportPage() {
           } else {
             setStatus('idle')
           }
-        } catch (error: any) {
+        } catch (error) {
           setStatus('error')
-          setErrorMessage(error.message || 'Failed to add token')
+          const message = error instanceof Error ? error.message : 'Failed to add token'
+          setErrorMessage(message)
         }
       }
     }
@@ -67,7 +77,7 @@ export default function ImportPage() {
               symbol: 'WHAT',
               decimals: 18,
             },
-          } as any,
+          } as WatchAssetParams,
         })
         
         if (wasAdded) {
@@ -79,9 +89,10 @@ export default function ImportPage() {
         setStatus('error')
         setErrorMessage('MetaMask not detected. Please open this page in MetaMask mobile browser.')
       }
-    } catch (error: any) {
+    } catch (error) {
       setStatus('error')
-      setErrorMessage(error.message || 'Failed to add token')
+      const message = error instanceof Error ? error.message : 'Failed to add token'
+      setErrorMessage(message)
     }
   }
 
@@ -141,6 +152,7 @@ export default function ImportPage() {
             
             {(status === 'idle' || status === 'error') && (
               <button
+                type="button"
                 onClick={handleManualAdd}
                 className="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
               >

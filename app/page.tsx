@@ -8,7 +8,7 @@ import { FaucetButton } from '@/components/FaucetButton'
 import Link from 'next/link'
 import { useEffect } from 'react'
 
-const TOKEN_CONTRACT_ADDRESS = process.env.NEXT_PUBLIC_TOKEN_CONTRACT_ADDRESS as `0x${string}`
+const TOKEN_CONTRACT_ADDRESS = (process.env.NEXT_PUBLIC_TOKEN_CONTRACT_ADDRESS || '') as `0x${string}`
 
 export default function Home() {
   const { address, chain, isConnected } = useAccount()
@@ -55,6 +55,7 @@ export default function Home() {
               {connectors.map((connector) => (
                 <button
                   key={connector.id}
+                  type="button"
                   onClick={() => connect({ connector })}
                   className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
                 >
@@ -90,9 +91,10 @@ export default function Home() {
                 </p>
               </div>
 
-              <FaucetButton address={address!} />
+              {address && <FaucetButton address={address} />}
 
               <button
+                type="button"
                 onClick={() => disconnect()}
                 className="w-full bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 font-semibold py-2 px-4 rounded-lg transition-colors"
               >
