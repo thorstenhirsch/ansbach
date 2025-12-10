@@ -26,6 +26,15 @@ export default function Home() {
     },
   })
 
+  const { data: totalSupply } = useReadContract({
+    address: TOKEN_CONTRACT_ADDRESS,
+    abi: faucetAbi,
+    functionName: 'totalSupply',
+    query: {
+      enabled: true,
+    },
+  })
+
   // Auto-switch to Sepolia if connected to wrong chain
   useEffect(() => {
     if (isConnected && chain?.id !== sepolia.id) {
@@ -49,8 +58,14 @@ export default function Home() {
             WHAT Faucet
           </h1>
           <h2>Wertloser Hochschule Ansbach Token</h2>
+          {totalSupply && (
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Total Supply: {Number(formatUnits(totalSupply, 18)).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} WHAT
+            </p>
+          )}
+          <br />
           <p className="text-gray-600 dark:text-gray-300">
-            Get 1.0 WHAT on Sepolia testnet
+            <b>Get 1.0 WHAT on Sepolia testnet:</b>
           </p>
         </div>
 
